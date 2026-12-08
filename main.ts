@@ -78,6 +78,9 @@ writeFileSync(
   }),
 );
 
+const v = radar.validation;
+const rec = radar.reconciliation;
 process.stdout.write(
-  `token radar: ${snapshot.protocols.length} protocols -> ${board.length} ranked (${radar.watchlist_size} watchlist, ${radar.early_size} early, ${radar.live_size} live comps)\n`,
+  `token radar (${radar.model_version}): ${rec.total} accounted -> ${board.length} ranked (${rec.watchlist} WL + ${rec.discovery} discovery), ` +
+    `${rec.live_with_mcap} live train | CV5 miss x${v.cv5_model_miss} vs x${v.cv5_base_miss} | WF miss x${v.wf_model_miss} vs x${v.wf_base_miss} | Odds AUC ${v.odds_cv5_auc}\n`,
 );

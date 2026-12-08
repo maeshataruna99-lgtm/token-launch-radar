@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Token Launch Radar — Pre-Token Protocol Valuation &amp; Farm Plans</title>
+<title>Token Launch Radar v2 — Huber-Ridge Size Curve, Launch Odds &amp; Net-EV Farm Verdicts</title>
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
@@ -12,34 +12,43 @@
     <div class="brand">
       <span class="brand-dot" aria-hidden="true"></span>
       <div>
-        <h1>Token Launch Radar</h1>
-        <p class="subtitle" id="meta-line">Loading snapshot…</p>
+        <h1>Token Launch Radar <span class="ver-tag">v2</span></h1>
+        <p class="subtitle" id="meta-line">Loading sealed snapshot…</p>
       </div>
     </div>
     <nav class="tabs" role="tablist" aria-label="Dashboard views">
       <button class="tab active" data-view="radar" role="tab" aria-selected="true">Pre-Token Radar</button>
-      <button class="tab" data-view="live" role="tab" aria-selected="false">Live Market Comps</button>
-      <button class="tab" data-view="sandbox" role="tab" aria-selected="false">Model Sandbox</button>
+      <button class="tab" data-view="live" role="tab" aria-selected="false">OOS Proof &amp; Live Comps</button>
+      <button class="tab" data-view="sandbox" role="tab" aria-selected="false">What-If Sandbox</button>
     </nav>
   </header>
 
+  <section class="integrity-bar" id="integrity-bar"></section>
   <section class="kpis" id="kpi-strip"></section>
 
   <section class="view" id="view-radar">
     <div class="controls">
       <input type="search" id="f-search" placeholder="Search protocol, slug, category, chain…" aria-label="Search protocols">
       <select id="f-tier" aria-label="Filter by tier">
-        <option value="all">All Tiers</option>
+        <option value="all">All Tiers (198)</option>
         <option value="watchlist">Watchlist (40)</option>
-        <option value="early">Discovery (Non-Watchlist)</option>
+        <option value="early">Discovery (158)</option>
+      </select>
+      <select id="f-verdict" aria-label="Filter by farm verdict">
+        <option value="all">All Verdicts</option>
+        <option value="FARM">FARM Only</option>
+        <option value="MARGINAL">MARGINAL</option>
+        <option value="SKIP">SKIP</option>
       </select>
       <select id="f-cat" aria-label="Filter by category"><option value="">All Categories</option></select>
       <select id="f-chain" aria-label="Filter by chain"><option value="">All Chains</option></select>
       <select id="f-sort" aria-label="Sort order">
-        <option value="rank">Sort: Implied Value</option>
+        <option value="rank">Sort: Expected Value</option>
+        <option value="cond">Sort: Cond. Mcap</option>
+        <option value="odds">Sort: Launch Odds</option>
+        <option value="ev">Sort: Net Farm EV</option>
         <option value="tvl">Sort: TVL</option>
         <option value="growth">Sort: 7d Growth</option>
-        <option value="age">Sort: Age (Days)</option>
       </select>
       <button class="btn-ghost" id="f-reset" type="button">Reset</button>
       <span class="count-pill" id="f-count">0 shown</span>
@@ -52,12 +61,12 @@
             <tr>
               <th class="num">#</th>
               <th>Protocol</th>
-              <th>Chains</th>
               <th class="num">TVL</th>
               <th class="num">7d %</th>
-              <th class="num">Age</th>
-              <th class="num">Mult</th>
-              <th class="num">Implied Value</th>
+              <th class="num">Cond. Mcap</th>
+              <th class="num">Odds</th>
+              <th class="num">Expected Value</th>
+              <th>Verdict</th>
             </tr>
           </thead>
           <tbody id="board-body"></tbody>
@@ -68,6 +77,7 @@
   </section>
 
   <section class="view hidden" id="view-live">
+    <div class="oos-grid" id="oos-cards"></div>
     <div class="live-grid">
       <div class="card">
         <div class="card-head">
@@ -82,7 +92,7 @@
                 <th>Category</th>
                 <th class="num">TVL</th>
                 <th class="num">Market Cap</th>
-                <th class="num">Mcap / TVL</th>
+                <th class="num">Mcap/TVL</th>
                 <th class="num">7d %</th>
               </tr>
             </thead>
@@ -92,8 +102,8 @@
       </div>
       <div class="card">
         <div class="card-head">
-          <h2>Empirical Category Benchmarks</h2>
-          <span class="muted">Median Mcap/TVL (≥3 live comps)</span>
+          <h2>Category Benchmarks &amp; Empirical Shrinkage</h2>
+          <span class="muted">Live Mcap/TVL + Token Rate</span>
         </div>
         <div class="table-wrap tall">
           <table>
@@ -101,8 +111,9 @@
               <tr>
                 <th>Category</th>
                 <th class="num">Live #</th>
-                <th class="num">Median</th>
-                <th class="num">Applied</th>
+                <th class="num">Med M/T</th>
+                <th class="num">EB Adj</th>
+                <th class="num">Tok Rate</th>
               </tr>
             </thead>
             <tbody id="bench-body"></tbody>
@@ -115,10 +126,10 @@
   <section class="view hidden" id="view-sandbox">
     <div class="card sandbox-card">
       <div class="card-head">
-        <h2>Model Calibration Sandbox</h2>
-        <button class="btn-ghost" id="sb-reset" type="button">Reset Defaults</button>
+        <h2>Model &amp; Farm Economics What-If Sandbox</h2>
+        <button class="btn-ghost" id="sb-reset" type="button">Reset Fitted Defaults</button>
       </div>
-      <p class="muted">Adjust multipliers below to re-rank all pre-token protocols live in the browser. Formula: <code>TVL × CategoryMcap/TVL × GrowthMult × MaturityMult × ChainMult</code>.</p>
+      <p class="muted">Live browser refit of expected launch values, rankings, and net-EV farm verdicts. Default values come from Huber-Ridge &amp; L2 logistic fits on the sealed snapshot.</p>
       <div class="sliders" id="sb-sliders"></div>
     </div>
   </section>
